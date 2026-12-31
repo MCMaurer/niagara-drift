@@ -407,6 +407,10 @@ void fm1_timer5_irq(void)
         if (om_dbg.in_audio)
             uac_service();
 #endif
+#if FW_USB_PLAY
+        if (om_dbg.in_audio)                    /* ... and what the host plays: a packet a ms too (EP3 alone) */
+            usb_play_nested();
+#endif
     }
     if (usb_due && !om_dbg.in_audio) {
         usb_due = 0;
