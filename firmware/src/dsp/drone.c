@@ -2388,7 +2388,7 @@ static DR_RAM_CODE void render_group(int g, uint32_t n)
         v->linked = (uint8_t)link;
         /* then two one-pole smoothers of 8 ms: round the corners where one slide meets the next, and
          * keep a jump (a MIDI note) from clicking. 1 - exp(-CR / (0.008 s * SR)) = 0.0443. */
-        v->ps1 += (v->pitch - v->ps1) * 0.0443f;
+        v->ps1 += (v->pitch + ai_bend[g] - v->ps1) * 0.0443f;
         v->ps2 += (v->ps1 - v->ps2) * 0.0443f;
         v->dcount += CR;
         if (v->dcount >= FRAMES_PER_DRIFT) {
@@ -2960,6 +2960,19 @@ static void clean_hold(float *l, float *r, uint32_t k)
         }
 }
 
+/* (flash) drone g has rendered: on AUDIO IN, what cross-mod takes from it is its loudness (ai_follow): in cutoff mode it
+ * opens drone II's filter, in pitch mode it bends the other drone up (for its next block) */
+static void ai_xmod(int g, uint32_t k)
+{
+    const float a = pl_last[g] == PL_AUDIO ? pl_x[g] : 0.0f, d = depth_amtf(pfs[P_XMOD_AMT]);
+    float *const b = g ? ybuf : xbuf, e = ai_env[g][0], s = (ai_env[g][1] - e) / (float)k;
+    uint32_t j;
+    ai_bend[1 - g] = a * grp[1 - g].xp * d * 12.0f * ai_env[g][1];
+    if (a > 0.0f)
+        for (j = 0; j < k; j++, e += s)
+            b[j] = b[j] * (1.0f - a) + (g ? 0.0f : a * grp[1].xm * 0.6f * e);
+}
+
 static void rec_run(uint32_t k, int fresh, float gain, float mout, float gain0, float mout0, float d)
 {                                            /* (flash) the USB recording's block, its frames to dr_rec_sink */
     void (*const sink)(int32_t, int32_t) = dr_rec_sink;
@@ -3153,8 +3166,10 @@ void dr_render(int32_t *out, uint32_t n, uint32_t gain_q12)
             sbuf[j] = 0;
         }
         if (fade > 0.0f || fade_target > 0.0f) {
-            for (g = 0; g < DR_NGROUPS; g++)
+            for (g = 0; g < DR_NGROUPS; g++) {
                 DR_FAR(render_group)(g, k);
+                ai_xmod(g, k);
+            }
             sc_clk += k;
         } else {                                 /* stopped: the pitches go straight where they're set, */
             pulse_a = par[P_PULSE] ? 1.0f : 0.0f;    /* and the switches are where they're set */

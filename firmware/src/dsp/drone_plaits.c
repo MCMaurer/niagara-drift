@@ -484,6 +484,24 @@ static float ai_gain(int g)
     /* the drone lifts a low note's loudness (render_group's mk_, under 55 Hz): taken back out, it isn't a note */
     return t * t * (1.0f / AI_GMAX) * (hz < 55.0f ? fm_sqrtf(fm_maxf(hz, 0.5f) * (1.0f / 55.0f)) : 1.0f);
 }
+/* CROSS-MOD from a recording: its waveform, moving the other drone's cutoff or pitch a sample at a time, is only noise
+ * there. A drone on AUDIO IN gives its LOUDNESS instead, 0..1, a value a block (ai_xmod, below): how far its sound is up
+ * from its own quiet to its own loud (both followed over seconds, so a quiet recording moves as much as a loud one),
+ * in dB, up at once and down over ~100 ms. After its Low cut and before its Level: turned down it still moves the other */
+#define AI_SPAN_MIN 18.0f                   /* dB: a steady sound (rain) stays near its loud, not blown up into jitter */
+#define AI_SPAN_MAX 36.0f
+#define AI_FLOOR 40.0f                      /* dB over one int16 step: hiss under this (~-50 dBFS) isn't a sound */
+static float ai_env[2][2], ai_hi[2], ai_lo[2], ai_bend[2];
+static void ai_follow(int g, float ms)      /* a block's mean square */
+{
+    const float db = 3.0103f * fm_log2f(ms + 1.0f), dt = (float)BLK * (1.0f / DR_SR), e = ai_env[g][1];
+    float t;
+    ai_hi[g] = fm_maxf(db > ai_hi[g] ? ai_hi[g] + (db - ai_hi[g]) * 0.3f : ai_hi[g] - 3.0f * dt, AI_FLOOR);
+    ai_lo[g] = db < ai_lo[g] ? ai_lo[g] + (db - ai_lo[g]) * 0.1f : ai_lo[g] + 3.0f * dt;
+    t = fm_clampf(1.0f - (ai_hi[g] - db) / fm_clampf(ai_hi[g] - ai_lo[g], AI_SPAN_MIN, AI_SPAN_MAX), 0.0f, 1.0f);
+    ai_env[g][0] = e;
+    ai_env[g][1] = e + (t - e) * (t > e ? 0.6f : 0.06f);
+}
 static uint32_t ai_at(int g)                /* where drone g's next block goes in its ring */
 {
     /* (full: the drone isn't reading, it's out: the input kept moving, unheard) */
@@ -496,7 +514,7 @@ static void ai_shape(int g, const int16_t *raw)   /* the block, through drone g'
     const float a1 = 1.0f / (1.0f + gc * (gc + 1.41421356f)), a2 = gc * a1, a3 = gc * a2;
     const float cx = fm_clampf(cut, 0.0f, 1.0f), lv1 = ai_gain(g), dl = (lv1 - ai_lv[g]) * (1.0f / (float)BLK);
     const uint32_t w = ai_at(g);
-    float z0 = ai_z[g][0], z1 = ai_z[g][1], lv = ai_lv[g];
+    float z0 = ai_z[g][0], z1 = ai_z[g][1], lv = ai_lv[g], ms = 0.0f;
     uint32_t j;
     for (j = 0; j < BLK; j++) {
         float x = (float)raw[j];
@@ -504,11 +522,13 @@ static void ai_shape(int g, const int16_t *raw)   /* the block, through drone g'
         z0 = 2.0f * v1 - z0;
         z1 = 2.0f * v2 - z1;
         x -= cx * (1.41421356f * v1 + v2);
+        ms += x * x;
         lv += dl;
         x = fm_clampf(x * lv, -32767.0f, 32767.0f);
         pl_ring[g][(w + j) & (PL_RING - 1u)] = (int16_t)(x + (x >= 0.0f ? 0.5f : -0.5f));
     }
     ai_lv[g] = lv1;
+    ai_follow(g, ms * (1.0f / (float)BLK));
     if (fm_fabsf(z0) + fm_fabsf(z1) < 1e-3f)    /* (no denormals in the silence) */
         z0 = z1 = 0.0f;
     ai_z[g][0] = z0;
