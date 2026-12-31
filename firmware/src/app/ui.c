@@ -725,7 +725,10 @@ static void list_note(int p, int v)
         n1 = "needs Wave";                     /* drone II on an engine (its engine: SEL + KNOB 3 on Osc): sync restarts X-Wave's wave, not an engine's
                                                 * (Evan, 2026-11-22: say so) */
         n2 = "on drone II";
-    } else if (p < P_XMOD && p % GP_N == GP_PARTNER && pl_shown(p / GP_N) == 7) {   /* (7: PL_AUDIO) */
+    } else if ((p == P_LFO_W1 || p == P_LFO_W2) && v == DR_LFO_AUDIO && pl_shown(0) != 7 && pl_shown(1) != 7) {   /* (7: PL_AUDIO) */
+        n1 = "needs Audio in";
+        n2 = "on a drone";
+    } else if (p < P_XMOD && p % GP_N == GP_PARTNER && pl_shown(p / GP_N) == 7) {
         n1 = "not with Audio in";
 #endif
     }

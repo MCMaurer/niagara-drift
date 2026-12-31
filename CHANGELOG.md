@@ -7,6 +7,7 @@
   click back from Wave. Either drone or both, saved with the sound and each scene. The partner is kept off beside it,
   because it drowns out the recording; the sub still plays. 0.5.1 opens such a sound on Wave and leaves out such a
   scene.
+- **LFO shape "Audio in"** (the last of LFO I and II): the recording's loudness, compared to its own recent average.
 - **X-mod** from a drone on Audio in follows the recording's loudness, not its waveform.
 
 ## 0.5.1 (2026-12)

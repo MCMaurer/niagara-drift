@@ -2118,8 +2118,8 @@ static int lk_wave_on(int route, int w)        /* a route (DR_LFO_*) takes wave 
  * rate at the right; under the routes the SEL row: the Swell lock's state at the left, the noise sends' SEL at the right
  * (0.4). Words at 18 as every page, the arrow 12 px to fit */
 static const char *const LK_LFO_SHORT[2][DR_LFO_NSHAPES] = {
-    {"Off", "Tri", "Sqr", "Saw", "Round", "2x Tri", "2x Exp", "4x Pat", "Rnd", "AND 3", "OR 3"},
-    {"Off", "Tri 90", "Sqr 90", "Exp", "Log tri", "2x Saw", "2x Pat", "4x Exp", "Rnd", "AND 5", "OR 5"}};
+    {"Off", "Tri", "Sqr", "Saw", "Round", "2x Tri", "2x Exp", "4x Pat", "Rnd", "AND 3", "OR 3", "Audio"},
+    {"Off", "Tri 90", "Sqr 90", "Exp", "Log tri", "2x Saw", "2x Pat", "4x Exp", "Rnd", "AND 5", "OR 5", "Audio"}};
 static void lk_pic_lfo(void)
 {
     static const int32_t RY[4] = {21, 41, 63, 83};    /* the routes' tops: drone I's two, a gap, drone II's (under

@@ -216,9 +216,9 @@ const char *const DR_WSCALE_NAME[DR_NWSCALE] = {"Minor pent", "Major pent", "5th
 
 /* the Ultra LFO's shapes, after the DS-2's names; how each moves is ours (the DS-2 doesn't say) */
 const char *const DR_LFO_W1_NAME[DR_LFO_NSHAPES] = {"Off", "Triangle", "Square", "Saw", "Roundtooth",
-                                                    "2x Tri", "2x Exp", "4x Pattern", "Random", "AND 3", "OR 3"};
+                                                    "2x Tri", "2x Exp", "4x Pattern", "Random", "AND 3", "OR 3", "Audio in"};
 const char *const DR_LFO_W2_NAME[DR_LFO_NSHAPES] = {"Off", "Tri 90", "Square 90", "Exp saw", "Log tri",
-                                                    "2x Saw", "2x Pattern", "4x Exp", "Rnd glide", "AND 5", "OR 5"};
+                                                    "2x Saw", "2x Pattern", "4x Exp", "Rnd glide", "AND 5", "OR 5", "Audio in"};
 
 const dr_param_t *dr_param_info(int i) { return (i >= 0 && i < DR_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -1790,8 +1790,14 @@ static float lfo_logic(int tap, int shape, float ph)
     return (2.0f * a + b) * (1.0f / 3.0f);
 }
 
+/* AUDIO IN as a shape: the recording's loudness, up and down from its own average (ai_level), whatever the LFO's rate; 0 with no
+ * drone on Audio in */
+static float ai_lfo;
+static void ai_lfo_at(float t);              /* ... at t (0..1) of the block ahead (drone_plaits.c) */
 static float lfo_shape(int tap, int shape, float ph)
 {
+    if (shape == DR_LFO_AUDIO)
+        return ai_lfo;
     if (shape == DR_LFO_RANDOM)
         return rnd_shape(tap, 1, fr(ph));
     if (shape >= DR_LFO_AND)
@@ -1842,15 +1848,16 @@ static inline float lfo_at_now(int src)
 }
 
 /* RATE MOD's scale: the mean over a cycle of the time each bit takes, 2^(-rm * wave), so the modded cycle
- * lasts as long as a plain one. pub: through dr_lfo_wave (the screen) rather than this cycle's shapes */
+ * lasts as long as a plain one. AUDIO IN isn't a wave of the cycle: it counts as 0, or its value now would cancel itself
+ * out of the speed. pub: through dr_lfo_wave (the screen) rather than this cycle's shapes */
 static float rmod_k(float rm, int src, const int *w, int pub)
 {
     float k = 0.0f;
     int i;
     for (i = 0; i < 32; i++) {
         float ph = ((float)i + 0.5f) * (1.0f / 32.0f);
-        float a = pub ? dr_lfo_wave(0, w[0], ph) : lfo_shape(0, w[0], ph);
-        float b = pub ? dr_lfo_wave(1, w[1], ph) : lfo_shape(1, w[1], ph);
+        float a = w[0] == DR_LFO_AUDIO ? 0.0f : pub ? dr_lfo_wave(0, w[0], ph) : lfo_shape(0, w[0], ph);
+        float b = w[1] == DR_LFO_AUDIO ? 0.0f : pub ? dr_lfo_wave(1, w[1], ph) : lfo_shape(1, w[1], ph);
         float v = src == DR_LFO_BOTH ? fm_clampf(a + b, -1.0f, 1.0f) : src == DR_LFO_II ? b : a;
         k += fm_exp2f(-rm * v);
     }
@@ -1904,6 +1911,7 @@ static void lfo_run(uint32_t n)
     for (t = 0; t < nt; t++) {
         float inc;
         uint32_t q0 = lfo_q;
+        ai_lfo_at((float)t / (float)nt);
         for (i = 0; i < 2; i++) {
             float a = lfo_shape(i, lfo_wc[i], lfo_ph);
             if (lfo_wx[i] < 1.0f) {

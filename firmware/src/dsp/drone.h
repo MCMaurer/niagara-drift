@@ -231,10 +231,11 @@ int dr_shift_step(int t, int p1, int ct, int n);   /* ... n of its notes on, wit
 int dr_heard(int p);                           /* a value as heard: the sound's own plus the macros (tests) */
 float dr_mac_pitch(int g);                     /* drone g's pitch move by the macros now, semitones (tests) */
 float dr_gest_pitch(int g);                    /* ... by the gestures alone (Shift's; the screen) */
-#define DR_LFO_NSHAPES 11                               /* each tap: off and ten shapes */
+#define DR_LFO_NSHAPES 12                               /* each tap: off and eleven shapes */
 #define DR_LFO_RANDOM 8                                 /* the eighth: random (I: steps, II: a glide) */
 #define DR_LFO_AND 9                                    /* the Lyra-8's: two squares, both up (AND) .. */
 #define DR_LFO_OR 10                                    /* .. or added (OR), 2 or 4 steps (v0.3) */
+#define DR_LFO_AUDIO 11                                 /* AUDIO IN's loudness against its own average, -1..1 */
 extern const char *const DR_LFO_W1_NAME[DR_LFO_NSHAPES];
 extern const char *const DR_LFO_W2_NAME[DR_LFO_NSHAPES];
 #define DR_PITCH_LO (-2400)                    /* 2 Hz, in cents over MIDI note 0 (v0.3, the Lyra-8's: under ~20 Hz a

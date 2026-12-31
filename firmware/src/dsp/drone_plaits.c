@@ -492,6 +492,32 @@ static float ai_gain(int g)
 #define AI_SPAN_MAX 36.0f
 #define AI_FLOOR 40.0f                      /* dB over one int16 step: hiss under this (~-50 dBFS) isn't a sound */
 static float ai_env[2][2], ai_hi[2], ai_lo[2], ai_bend[2];
+/* The LFO's Audio in shape: -1..1 as its other shapes, the knob in the middle. The loudness (dB; up over ~70 ms, down over
+ * ~0.6 s) against its own average and its own average distance from it, both over ~10 s (1 s at the start): a recording's
+ * volume doesn't matter, or how much it moves, and it finds its middle again where either changes. A steady one (rain) moves
+ * less (AL_D_MIN), or its flutter would be blown up; with no sound it comes to rest at 0, the knob */
+#define AL_D_MIN 2.0f                       /* dB */
+#define AL_N 170.0f                         /* blocks: ~1 s */
+static struct { float s, m, d, n, v[2]; } al[2];
+static void ai_level(int g, float db)       /* a block's loudness, dB */
+{
+    float a, x;
+    db = fm_maxf(db, AI_FLOOR);
+    if (al[g].n == 0.0f) {
+        al[g].s = al[g].m = db;
+        al[g].d = AL_D_MIN;
+    }
+    al[g].n = fm_minf(al[g].n + 1.0f, 10.0f * AL_N);
+    a = 1.0f / (al[g].n + AL_N);
+    al[g].s += (db - al[g].s) * (db > al[g].s ? 0.08f : 0.01f);
+    x = al[g].s - al[g].m;
+    al[g].m += x * a;
+    x = al[g].s - al[g].m;
+    al[g].d += (fm_fabsf(x) - al[g].d) * a;
+    x = fm_clampf(0.45f * x / fm_maxf(al[g].d, AL_D_MIN), -1.0f, 1.0f);
+    al[g].v[0] = al[g].v[1];
+    al[g].v[1] = x * (1.5f - 0.5f * x * x);     /* (rounded at its ends) */
+}
 static void ai_follow(int g, float ms)      /* a block's mean square */
 {
     const float db = 3.0103f * fm_log2f(ms + 1.0f), dt = (float)BLK * (1.0f / DR_SR), e = ai_env[g][1];
@@ -499,8 +525,18 @@ static void ai_follow(int g, float ms)      /* a block's mean square */
     ai_hi[g] = fm_maxf(db > ai_hi[g] ? ai_hi[g] + (db - ai_hi[g]) * 0.3f : ai_hi[g] - 3.0f * dt, AI_FLOOR);
     ai_lo[g] = db < ai_lo[g] ? ai_lo[g] + (db - ai_lo[g]) * 0.1f : ai_lo[g] + 3.0f * dt;
     t = fm_clampf(1.0f - (ai_hi[g] - db) / fm_clampf(ai_hi[g] - ai_lo[g], AI_SPAN_MIN, AI_SPAN_MAX), 0.0f, 1.0f);
+    ai_level(g, db);
     ai_env[g][0] = e;
     ai_env[g][1] = e + (t - e) * (t > e ? 0.6f : 0.06f);
+}
+static void ai_lfo_at(float t)              /* the LFO's Audio in shape: the louder, where both drones are on it */
+{
+    float x = -2.0f;
+    int g;
+    for (g = 0; g < 2; g++)
+        if (pl_last[g] == PL_AUDIO)
+            x = fm_maxf(x, al[g].v[0] + (al[g].v[1] - al[g].v[0]) * t);
+    ai_lfo = x < -1.5f ? 0.0f : x;
 }
 static uint32_t ai_at(int g)                /* where drone g's next block goes in its ring */
 {
@@ -622,6 +658,9 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
             pl_last[g] = pl_old[g] = PL_OURS;
             pl_r[g] += pl_fill[g];
             pl_fill[g] = 0;
+        }
+        if (pl_last[g] != PL_AUDIO) {       /* (off it: the next recording starts anew) */
+            al[g].n = al[g].v[0] = al[g].v[1] = 0.0f;
         }
         pl_plg[g] = (pl_last[g] == PL_AUDIO ? AI_GMAX : PL_GMAX) / 32768.0f;
         if (pl_last[g] == PL_AUDIO) {
