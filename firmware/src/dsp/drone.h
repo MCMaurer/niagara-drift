@@ -265,7 +265,8 @@ extern volatile uint32_t dr_ext_seq, dr_ext_start;
 #define DR_NSUBW 4                             /* the sub's waves */
 enum { DR_SUBW_SQUARE, DR_SUBW_SINE, DR_SUBW_TRI, DR_SUBW_SAW };
 extern const char *const DR_SUBW_NAME[DR_NSUBW];
-#define DR_NENG 7                              /* the drones' oscillators: ours and six Plaits engines (drone_plaits.h) */
+#define DR_NENG 8                              /* the drones' oscillators: ours, six Plaits engines (drone_plaits.h), and
+                                                * AUDIO IN, last */
 extern const char *const DR_ENG_NAME[DR_NENG];
 #define DR_NNZ 3                               /* the noise sources: ours, Filtered, Particle (P_NZ_SRC) */
 enum { DR_NZ_OURS, DR_NZ_FILTERED, DR_NZ_PARTICLE };
@@ -389,6 +390,9 @@ float dr_root_note(void);                      /* the note the strings follow (M
                                                * pitch (no Wander) while drone I is out */
 extern int (*dr_pl_hand)(void);                /* the platform: hand the Plaits job to the second core (1 handed) */
 void dr_pl_job(uint32_t arg);                  /* the job */
+/* AUDIO IN: the platform's incoming audio (USB; the simulator: a file). Up to n mono samples into d; returns how many
+ * there were (fewer: the stream ran short; 0: none). NULL: no input, silence. Called in the audio interrupt */
+extern int (*volatile dr_audio_in)(int16_t *d, uint32_t n);
 #ifndef OM_PL_EARLY
 #define OM_PL_EARLY 1                          /* 1: the engines' job handed over at the block's start, after the strings'
                                                * in one job, so the second core works beside all of CPU0's block (the

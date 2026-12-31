@@ -27,7 +27,7 @@ Each drone's engine and waveform, its sub-oscillator and its drive.
 |---|---|
 | **Wave** | Blends sine → triangle → saw → square |
 | **Width** | The square's pulse width |
-| **Engine** | Hold [[SEL]] and turn Wave: Wave, or one of six engines from Mutable Instruments Plaits |
+| **Engine** | Hold [[SEL]] and turn Wave: Wave, one of six engines from Mutable Instruments Plaits, or [Audio in](#audio-in) |
 | **Harmonics** | Hold [[SEL]] and turn Width: the engine's third control, named for what it does |
 
 ### Engines
@@ -51,6 +51,16 @@ back as you left it, each drone its own, until the FM-1 is switched off.
 The LFO moves both: with a drone's pitch send on the wave ([[G#3]], [[G#4]] on the LFO pages), it moves Wave, and Width a
 quarter cycle apart from it, so the two circle (Row and Column go round Wavetable's grid; Additive's peak changes its
 shape as it sweeps). The LFO pages call this "osc". Harmonics stays where you set it: it steps.
+
+### Audio in {#audio-in}
+
+USB audio from a phone or a computer can take the place of a drone's engine: a field recording, say. It goes through that
+drone's filter, then the delay and the reverb. Choose the FM-1 as the sound output, then hold [[SEL]] and turn KNOB 1
+(drone I) or KNOB 3 (drone II) one click back from Wave. Either drone can play it, or both.
+
+| Wave | Width |
+|---|---|
+| **Level**, how loud the recording is | **Low cut**, takes out rumble and wind |
 
 ## Sub · Drive
 
@@ -80,6 +90,8 @@ A black key steps each drone's sub through octaves and subharmonics: [[G#3]] for
 - **The String machine's chords** land on the Tuning's notes, as the Strings do: on Just, a just major third.
 - **The engines run on the FM-1's second core**, beside the strings. On an FM-1 that started on one core, the drones
   play Wave.
+- **On Audio in,** the partner is kept off, because it drowns out the recording. The sub still plays. The first tenth
+  of a second after the phone starts playing isn't heard.
 - **On an engine, the partner and the sub stay**, and everything after them (noise, filter, drive, the LFO, Swell).
   The LFO's wave send moves the engine's Wave and Width, a quarter cycle apart ("→ osc" on the LFO page):
   [Engines](#engines).

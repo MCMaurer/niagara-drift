@@ -138,7 +138,7 @@ const char *const DR_ROUTE_NAME[DR_NROUTE] = {"Both", "Echoes", "Drones"};
 const char *const DR_SUBW_NAME[DR_NSUBW] = {"Square", "Sine", "Triangle", "Saw"};
 const char *const DR_NZ_NAME[DR_NNZ] = {"White-pink", "Filtered", "Particle"};
 const char *const DR_ENG_NAME[DR_NENG] = {"Wave", "Additive", "Str mach", "Analog", "Swarm", "Wavetable",
-                                          "Formant"};
+                                          "Formant", "Audio in"};
 const char *const DR_TUNING_NAME[DR_NTUNING] = {"12-tone", "Quarter", "19-tone", "31-tone", "53-tone", "Just", "Harmonics",
                                                 "LMY", "Harrison", "Shruti", "Partch"};
 /* THE TUNINGS' notes (the pitch knobs', Wander's and Chord's; Evan, 2026-10-30): equal ones by their size; the rest
@@ -2025,7 +2025,7 @@ static void morph_snap(int g)                    /* all of a drone's switches wh
     int i;
     for (i = 0; i < 3; i++)
         v->wm[i] = p[GP_MODE] == i ? 1.0f : 0.0f;
-    v->pg = p[GP_PARTNER] ? 1.0f : 0.0f;
+    v->pg = p[GP_PARTNER] && par[P_PL_ENG_0 + g] != PL_AUDIO ? 1.0f : 0.0f;   /* (AUDIO IN: no partner beside it) */
     v->ovon = 0;
     v->ov = 0.0f;
     v->ig = 1.0f;
@@ -2056,7 +2056,7 @@ static void morph_tick(int g, float step)        /* one control tick of the swit
     int i;
     for (i = 0; i < 3; i++)
         v->wm[i] = toward(v->wm[i], p[GP_MODE] == i ? 1.0f : 0.0f, step);
-    v->pg = toward(v->pg, p[GP_PARTNER] ? 1.0f : 0.0f, step);
+    v->pg = toward(v->pg, p[GP_PARTNER] && par[P_PL_ENG_0 + g] != PL_AUDIO ? 1.0f : 0.0f, step);
     v->nc = pfs[DR_GP(g, GP_NCOLOR)] * 0.01f;    /* the colour, a blend white .. pink, gliding as a knob does */
     if (v->ovon != chord_on[g] || (chord_on[g] && fm_fabsf(v->ov - chord_t[g]) > 1e-3f)) {
         v->ig -= 2.0f * step;                    /* a gesture's interval for the partner (CHORD, v0.3): down, swap, up */
@@ -2181,7 +2181,8 @@ static DR_RAM_CODE void render_group(int g, uint32_t n)
 #if OM_PLAITS
     const int16_t *plr = pl_ring[g];
     const uint32_t plp = pl_r[g];
-    const float plt = pl_sel(g) && pl_ok ? 1.0f : 0.0f, pls = pl_fs[g], plg = PL_GMAX / 32768.0f;
+    const float plt = pl_sel(g) && pl_ok ? 1.0f : 0.0f, pls = pl_fs[g];
+    pl_plg_now = pl_plg[g];
 #endif
     float plx = pl_ok ? pl_x[g] : 0.0f, pln = pl_note[g];
 #if OM_PLAITS
@@ -2613,7 +2614,7 @@ static DR_RAM_CODE void render_group(int g, uint32_t n)
                 const float xp = v->pg > 0.0f ? v->pg * v->ig * plk * xosc(wi, wf, pph, cp, pw) * og : 0.0f;
                 x *= og * mlk;
                 plx = plt > plx ? fm_minf(plx + pls, 1.0f) : fm_maxf(plx - pls, 0.0f);
-                x += ((float)plr[(plp + j) & (PL_RING - 1u)] * plg * og * mlk - x) * plx;
+                x += ((float)plr[(plp + j) & (PL_RING - 1u)] * pl_plg_now * og * mlk - x) * plx;
                 x += xp;
             } else
 #endif

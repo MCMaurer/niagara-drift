@@ -2,7 +2,9 @@
 /* The drones' Plaits engines (drone_plaits.cc, C++), called from drone_plaits.c (C) */
 #pragma once
 #include <stdint.h>
-enum { PL_OURS, PL_ADDITIVE, PL_STRINGMACH, PL_VA, PL_SWARM, PL_WAVETABLE, PL_FORMANT, PL_NENG,
+enum { PL_OURS, PL_ADDITIVE, PL_STRINGMACH, PL_VA, PL_SWARM, PL_WAVETABLE, PL_FORMANT,
+       PL_AUDIO,                           /* AUDIO IN (either drone, or both): USB audio in place of the oscillator; no engine */
+       PL_NENG,
        PL_NOISE = PL_NENG, PL_PARTICLE, PL_NALL };   /* after the drones' list: the noise source's two (slot 2) */
 #define PL_RING 512u                       /* each drone's samples ahead, and the noise source's: two blocks (a
                                             * power of two) */

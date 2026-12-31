@@ -23,14 +23,14 @@
  * high-passed): at its start (PL_START in ui.c) as loud as X-Wave's saw on the same note, the filter open (Bare's drone
  * I; it was 1.5-7 dB over: the first levelling was on another sound), then made up across each of its three knobs and
  * the note it plays (below), so a turn changes the sound, not mostly its loudness. With the 16 bits' scale */
-static const float PL_GAIN[PL_NENG] = {0.0f, 1.174f / PL_GMAX, 2.632f / PL_GMAX, 2.089f / PL_GMAX, 6.403f / PL_GMAX, 1.967f / PL_GMAX, 1.259f / PL_GMAX};
+static const float PL_GAIN[PL_NENG] = {0.0f, 1.174f / PL_GMAX, 2.632f / PL_GMAX, 2.089f / PL_GMAX, 6.403f / PL_GMAX, 1.967f / PL_GMAX, 1.259f / PL_GMAX, 0.0f};
 /* ... its level across Wave (its Timbre), Width (its Morph) and Harmonics (0, 10, .. 100; the start 1), each measured
  * with the other two at the start, against the start (the host, ~/niagara-drift-notes/renders/2026-11-30-engine-levels/):
  * the big swings were Formant's Timbre (17 dB under at 0) and Morph (20 under at 100), Swarm's Morph (9 under at 0),
  * the String machine's Timbre (8 under at 0); a quiet end is made up +10 dB at most (its energy where the ear hears
  * little, as the noises'), and the three together +10 at most. Additive, String machine, Analog, Swarm, Wavetable,
  * Formant */
-static const float PL_LV_T[PL_NENG - 1][11] = {
+static const float PL_LV_T[PL_AUDIO - 1][11] = {
     {0.920f, 1.117f, 1.293f, 1.091f, 1.000f, 1.275f, 1.007f, 1.084f, 1.164f, 0.847f, 0.801f},
     {2.427f, 1.654f, 1.411f, 1.216f, 1.089f, 1.000f, 1.105f, 1.149f, 1.336f, 1.503f, 1.479f},
     {1.471f, 1.553f, 1.404f, 1.011f, 0.986f, 1.000f, 1.068f, 0.896f, 0.782f, 0.763f, 0.681f},
@@ -38,7 +38,7 @@ static const float PL_LV_T[PL_NENG - 1][11] = {
     {0.772f, 1.191f, 1.252f, 0.870f, 0.864f, 1.000f, 1.152f, 0.889f, 0.874f, 0.853f, 0.998f},
     {3.162f, 3.162f, 3.105f, 2.095f, 1.352f, 1.000f, 0.871f, 0.793f, 0.739f, 0.726f, 0.748f},
 };
-static const float PL_LV_M[PL_NENG - 1][11] = {
+static const float PL_LV_M[PL_AUDIO - 1][11] = {
     {1.508f, 1.482f, 1.398f, 1.366f, 1.000f, 0.847f, 0.662f, 0.854f, 0.859f, 0.580f, 0.800f},
     {1.185f, 1.295f, 1.330f, 1.000f, 0.786f, 0.927f, 1.038f, 1.058f, 1.100f, 0.960f, 0.875f},
     {1.091f, 1.047f, 0.989f, 0.934f, 1.001f, 1.000f, 0.933f, 0.882f, 0.785f, 0.912f, 1.382f},
@@ -46,7 +46,7 @@ static const float PL_LV_M[PL_NENG - 1][11] = {
     {1.134f, 1.164f, 1.146f, 0.925f, 1.035f, 1.000f, 0.913f, 1.435f, 1.070f, 0.984f, 0.527f},
     {3.162f, 1.923f, 1.405f, 1.034f, 1.033f, 1.000f, 1.051f, 1.061f, 1.436f, 3.162f, 3.162f},
 };
-static const float PL_LV_H[PL_NENG - 1][11] = {
+static const float PL_LV_H[PL_AUDIO - 1][11] = {
     {1.012f, 1.077f, 1.024f, 0.883f, 0.797f, 0.812f, 0.893f, 1.000f, 1.132f, 1.256f, 1.368f},
     {1.000f, 1.030f, 1.070f, 1.079f, 1.201f, 1.185f, 1.181f, 1.188f, 1.178f, 1.274f, 1.261f},
     {1.376f, 1.322f, 1.283f, 1.234f, 1.186f, 1.000f, 0.983f, 0.938f, 0.902f, 0.870f, 0.845f},
@@ -56,7 +56,7 @@ static const float PL_LV_H[PL_NENG - 1][11] = {
 };
 /* ... and by the note it plays (MIDI 36, 48, .. 96; 1 at the drones' D3), against our saw on each note: Additive
  * and Formant thin out up high (Additive 18 dB under at 96 against its D3, made up +10 at most) */
-static const float PL_LV_N[PL_NENG - 1][6] = {
+static const float PL_LV_N[PL_AUDIO - 1][6] = {
     {0.735f, 0.943f, 1.342f, 1.888f, 3.162f, 3.162f},
     {0.959f, 0.964f, 1.198f, 1.425f, 1.710f, 2.837f},
     {1.123f, 1.031f, 0.860f, 0.815f, 0.774f, 0.746f},
@@ -86,7 +86,7 @@ static float pl_mk(int e, float timbre, float morph, float harm, float note)   /
 {
     float m, v;
     int i;
-    if (e < PL_ADDITIVE || e >= PL_NENG)
+    if (e < PL_ADDITIVE || e >= PL_AUDIO)
         return 1.0f;
     e -= PL_ADDITIVE;
     v = fm_clampf((note - 36.0f) * (1.0f / 12.0f), 0.0f, 5.0f);
@@ -103,6 +103,10 @@ static struct {                             /* CPU0 -> the job */
     pl_req_t q[PL_NSLOT];                   /* what: the engine, the one it crossfades from, the knobs */
 } pl_job_in DR_POOL;
 static uint32_t pl_r[PL_NSLOT], pl_fill[PL_NSLOT];   /* CPU0's: the next sample to read; how many are ready */
+#define AI_GMAX 4.0f                        /* AUDIO IN's most: +12 dB, so its samples keep 14 bits at 0 dB */
+static volatile float pl_plg_now;           /* this drone's, while it renders: volatile, so the loop reads it where it's
+                                             * used (kept in a register it cost 478 B of the RAM code, which has 96 left) */
+static float pl_plg[2] = {PL_GMAX / 32768.0f, PL_GMAX / 32768.0f};   /* each drone's ring to its sound (AUDIO IN: its own) */
 
 /* EACH DRONE'S NOISE SOURCE (0.4; P_NZ_SRC_0 + g): Plaits' Filtered or Particle noise in place of our random numbers,
  * an engine on the second core a drone (slots 2 and 3), so the drone's Noise is still how much, its filter, LFO and
@@ -289,7 +293,7 @@ _Static_assert(PL_NENG == DR_NENG, "drone.h's engines are drone_plaits.h's");
  * sets it again). A crossfade that would take the job past it goes through ours instead (pl_thru,
  * nz_thru): the old engine fades out to our oscillator (or our white .. pink) over half the time, then the new one in
  * over the other half, so a slot never runs two engines; under it, as before */
-static const uint16_t PL_ECOST[PL_NALL] = {0, 273, 377, 156, 218, 338, 173, 178, 262};   /* 2026-11-28 (#147: the
+static const uint16_t PL_ECOST[PL_NALL] = {0, 273, 377, 156, 218, 338, 173, 0, 178, 262};   /* 2026-11-28 (#147: the
                                              * unheard aux outputs skipped, JamesOS's exact speed-ups; the budget's
                                              * line unchanged, so more crossfades play both engines) */
 #define PL_BUDGET 1420u
@@ -316,9 +320,14 @@ static int pl_sel(int g)                    /* ... as heard: ours while a change
     return pl_thru[g & 1] ? PL_OURS : pl_want(g);
 }
 
+static int pl_runs(int g)                    /* drone g's engine needs the second core (AUDIO IN doesn't) */
+{
+    const int s = pl_sel(g);
+    return (s != PL_OURS && s != PL_AUDIO) || (pl_last[g] != PL_AUDIO && pl_x[g] > 0.0f);
+}
 static int pl_active(void)
 {
-    return pl_sel(0) || pl_sel(1) || pl_x[0] > 0.0f || pl_x[1] > 0.0f || nz_sel(0) || nz_sel(1) || pl_nzx1[0] > 0.0f ||
+    return pl_runs(0) || pl_runs(1) || nz_sel(0) || nz_sel(1) || pl_nzx1[0] > 0.0f ||
            pl_nzx1[1] > 0.0f;
 }
 
@@ -462,6 +471,75 @@ static void nz_after(int g, int ran)        /* (CPU0, no job out) drone g's nois
     nz_knobs(g, nz_old[g], &q->o_timbre, &q->o_morph, &q->o_harm);
 }
 
+/* AUDIO IN (either drone, or both): the block a drone reads next, from the platform's input into the drone's ring: the
+ * LOW CUT (Width: off, then 20 Hz .. 1 kHz, 12 dB) and the LEVEL (Wave, its LFO send moves it: 50 is 0 dB, 100 +12).
+ * There's one input: it is read once a block, and both drones on it get the same audio, each with its own Level and Low
+ * cut. Always a whole block, silence where there's no audio: a short ring would let the drone's oscillator through
+ * (pl_ok). The platform fades it out where it stops (a last sample left over dies away here), and it comes back over ~20 ms: no click */
+int (*volatile dr_audio_in)(int16_t *d, uint32_t n);
+static float ai_z[2][2], ai_lv[2], ai_g, ai_hold;
+static float ai_gain(int g)
+{
+    const float t = dr_xw[g] * 0.02f, hz = 440.0f * fm_exp2f((pl_note[g] - 69.0f) * (1.0f / 12.0f));
+    /* the drone lifts a low note's loudness (render_group's mk_, under 55 Hz): taken back out, it isn't a note */
+    return t * t * (1.0f / AI_GMAX) * (hz < 55.0f ? fm_sqrtf(fm_maxf(hz, 0.5f) * (1.0f / 55.0f)) : 1.0f);
+}
+static uint32_t ai_at(int g)                /* where drone g's next block goes in its ring */
+{
+    /* (full: the drone isn't reading, it's out: the input kept moving, unheard) */
+    return pl_r[g] + (PL_RING - pl_fill[g] < BLK ? PL_RING - BLK : pl_fill[g]);
+}
+static void ai_shape(int g, const int16_t *raw)   /* the block, through drone g's Low cut and Level, into its ring */
+{
+    const float cut = pfs[DR_GP(g, GP_WIDTH)];
+    const float gc = fm_tanf(FM_PI * 20.0f * fm_exp2f(cut * 0.0564386f) * (1.0f / DR_SR));
+    const float a1 = 1.0f / (1.0f + gc * (gc + 1.41421356f)), a2 = gc * a1, a3 = gc * a2;
+    const float cx = fm_clampf(cut, 0.0f, 1.0f), lv1 = ai_gain(g), dl = (lv1 - ai_lv[g]) * (1.0f / (float)BLK);
+    const uint32_t w = ai_at(g);
+    float z0 = ai_z[g][0], z1 = ai_z[g][1], lv = ai_lv[g];
+    uint32_t j;
+    for (j = 0; j < BLK; j++) {
+        float x = (float)raw[j];
+        const float v3 = x - z1, v1 = a1 * z0 + a2 * v3, v2 = z1 + a2 * z0 + a3 * v3;
+        z0 = 2.0f * v1 - z0;
+        z1 = 2.0f * v2 - z1;
+        x -= cx * (1.41421356f * v1 + v2);
+        lv += dl;
+        x = fm_clampf(x * lv, -32767.0f, 32767.0f);
+        pl_ring[g][(w + j) & (PL_RING - 1u)] = (int16_t)(x + (x >= 0.0f ? 0.5f : -0.5f));
+    }
+    ai_lv[g] = lv1;
+    if (fm_fabsf(z0) + fm_fabsf(z1) < 1e-3f)    /* (no denormals in the silence) */
+        z0 = z1 = 0.0f;
+    ai_z[g][0] = z0;
+    ai_z[g][1] = z1;
+    if (PL_RING - pl_fill[g] >= BLK)
+        pl_fill[g] += BLK;
+}
+static void ai_feed(void)
+{
+    int (*const in)(int16_t *, uint32_t) = dr_audio_in;
+    int16_t raw[BLK];
+    const int got = in ? in(raw, BLK) : 0;
+    int j, g;
+    for (j = 0; j < (int)BLK; j++) {
+        float x;
+        if (j < got) {
+            ai_g = fm_minf(ai_g + 1.0f / 1024.0f, 1.0f);
+            ai_hold = x = (float)raw[j] * ai_g;
+        } else {
+            ai_g = 0.0f;
+            x = ai_hold *= 0.99f;
+        }
+        raw[j] = (int16_t)x;
+    }
+    if (fm_fabsf(ai_hold) < 1e-3f)
+        ai_hold = 0.0f;
+    for (g = 0; g < 2; g++)
+        if (pl_last[g] == PL_AUDIO)
+            ai_shape(g, raw);
+}
+
 static void pl_after(int ran)               /* (CPU0, no job out) what the job made counted; the next job's asked */
 {
     int g;
@@ -485,7 +563,13 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
                 /* (drone I is asked first: for drone II, what drone I's job renders now, its last block of a fade
                  * included; for drone I, drone II's state as its job will start) */
                 const int h_two = h < g ? pl_job_in.q[h].old != PL_OURS : pl_old[h] != PL_OURS;
-                if (h_two && pl_old[g] == PL_OURS) {
+                if (s == PL_AUDIO || pl_last[g] == PL_AUDIO) {   /* AUDIO IN to an engine or back: through ours (the job's
+                                             * crossfade knows only engines), each half over half the time */
+                    pl_thru[g] = 1;
+                    pl_fs[g] = 2.0f / (win > PL_FADE_MIN_S * DR_SR ? win : PL_FADE_MIN_S * DR_SR);
+                    pl_wait[g] = 0.0f;
+                    now = 0;
+                } else if (h_two && pl_old[g] == PL_OURS) {
                     /* THE DRONES TAKE TURNS (Evan, 2026-11-22): the other drone is crossfading two engines too; four
                      * at once fill the second core's block (a scene changing both: 3.3 ms of 5.8, late blocks). This
                      * one waits: the other's fade finishes by half this one's time, then this one fades over the
@@ -519,9 +603,15 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
             pl_r[g] += pl_fill[g];
             pl_fill[g] = 0;
         }
-        q->eng = pl_last[g];
+        pl_plg[g] = (pl_last[g] == PL_AUDIO ? AI_GMAX : PL_GMAX) / 32768.0f;
+        if (pl_last[g] == PL_AUDIO) {
+            if (grp[g].gf <= 0.0f || fade <= 0.0f)   /* picked, loaded or started while the drone's silent: no fade from the
+                                              * oscillator, which would sound for its second */
+                pl_x[g] = 1.0f;
+        }
+        q->eng = pl_last[g] == PL_AUDIO ? PL_OURS : pl_last[g];
         pl_job_in.w[g] = pl_r[g] + pl_fill[g];
-        pl_job_in.want[g] = pl_last[g] == PL_OURS ? 0u   /* a block's worth a job at most: the first never takes two */
+        pl_job_in.want[g] = q->eng == PL_OURS ? 0u   /* a block's worth a job at most: the first never takes two */
                           : PL_RING - pl_fill[g] < BLK ? PL_RING - pl_fill[g] : BLK;
         q->old = pl_old[g];
         q->x = pl_xf[g];
@@ -552,6 +642,8 @@ static void pl_after(int ran)               /* (CPU0, no job out) what the job m
         q->g_new = PL_GAIN[q->eng] * pl_mk(q->eng, q->timbre, q->morph, q->harm, q->note);   /* its knobs as heard */
         q->g_old = PL_GAIN[q->old] * pl_mk(q->old, q->o_timbre, q->morph, q->harm, q->note);
     }
+    if (pl_last[0] == PL_AUDIO || pl_last[1] == PL_AUDIO)
+        ai_feed();
     nz_after(0, ran);
     nz_after(1, ran);
 }
@@ -646,6 +738,8 @@ static void pl_off(void)                    /* (CPU0) the second core gone: ours
         pl_job_in.want[2 + g] = 0;
     }
     for (g = 0; g < 2; g++) {
+        if (pl_last[g] == PL_AUDIO)          /* AUDIO IN isn't the second core's: it plays on */
+            continue;
         pl_x[g] = 0.0f;
         pl_old[g] = PL_OURS;
         pl_wait[g] = 0.0f;

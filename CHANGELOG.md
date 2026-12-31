@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Audio in:** USB audio from a phone or a computer, in place of a drone's engine. It goes through that drone's filter,
+  then the delay and the reverb. Choose the FM-1 as the sound output, then on Osc hold SEL and turn KNOB 1 or 3 one
+  click back from Wave. Either drone or both, saved with the sound and each scene. The partner is kept off beside it,
+  because it drowns out the recording; the sub still plays. 0.5.1 opens such a sound on Wave and leaves out such a
+  scene.
+
 ## 0.5.1 (2026-12)
 
 - **The screen keeps up better on the heaviest sounds** (the Strings with an engine on both drones). The firmware is

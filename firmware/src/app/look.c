@@ -3182,7 +3182,7 @@ static void lk_pic(void)
             const int en = pl_shown(g), p = P_PL_HARM_0 + g;
             char t[24], *q;
             lk_sel_col(2 * g, held ? "" : "eng", held, g ? 128 : 8, g ? 232 : 112);   /* (row 128) */
-            if (en == PL_OURS)                 /* X-Wave: no Harmonics */
+            if (!pl_harm(en))                  /* X-Wave, AUDIO IN: no Harmonics */
                 continue;
             q = scopy(t, PL_KNOB[en][2]);
             t[0] = (char)(t[0] + 32);          /* lower case, as Strings' "hollow 60" */
@@ -3404,14 +3404,14 @@ static void lk_text(int p, int v, char *t)
 #if OM_PLAITS
     if (p == P_PL_ENG_0 || p == P_PL_ENG_1) {  /* the engine, short to fit its card */
         static const char *const SHORT[PL_NENG] = {"Wave", "Additive", "Str. m.", "Analog", "Swarm", "Wavetbl",
-                                                    "Formant"};
+                                                    "Formant", "Audio in"};
         scopy(t, SHORT[v >= 0 && v < PL_NENG ? v : 0]);
         return;
     }
     if (p == P_PL_HARM_0 || p == P_PL_HARM_1) {   /* the Harmonics: 0..100, none on X-Wave (Wavetable's Bank too:
                                                     * Plaits glides through its four banks over the first half, then
                                                     * steps through them, lo-fi, over the second) */
-        if (pl_shown(p - P_PL_HARM_0) == PL_OURS)
+        if (!pl_harm(pl_shown(p - P_PL_HARM_0)))
             scopy(t, "-");
         else
             itoa_u((uint32_t)(v < 0 ? 0 : v), t);
@@ -3990,7 +3990,7 @@ static void lk_values(void)
             if (p == P_PL_ENG_0 || p == P_PL_ENG_1)   /* the engine: one of seven */
                 lk_one_of(cx, 70, PL_NENG, pl_pos(v), g);
             else if (p == P_PL_HARM_0 || p == P_PL_HARM_1) {   /* the Harmonics: none on X-Wave */
-                if (pl_shown(p - P_PL_HARM_0) != PL_OURS)
+                if (pl_harm(pl_shown(p - P_PL_HARM_0)))
                     lk_dots(cx, 70, frac, g, 0);
             } else
 #endif

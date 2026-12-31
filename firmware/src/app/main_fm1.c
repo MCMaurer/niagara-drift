@@ -267,6 +267,13 @@ static void c2_collect(void)                        /* after the drones: wait fo
 }
 #endif
 
+#if FW_USB_PLAY
+static int audio_in(int16_t *d, uint32_t n)         /* the drones' AUDIO IN (dr_audio_in): the USB playback */
+{
+    return usb_play_begin() ? usb_play_take(d, n) : 0;
+}
+#endif
+
 static void render_block(int32_t *o)                /* ALNK0: one half, measured */
 {
     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
@@ -968,6 +975,10 @@ static void fm1_main(void)
             last_frame = fm1_ms;
             om_dbg.ui_frames++;
             ui_frame();
+#if FW_USB_PLAY
+            dr_audio_in = audio_in;
+            usb_play_enable(proj.par[P_PL_ENG_0] == PL_AUDIO || proj.par[P_PL_ENG_1] == PL_AUDIO);   /* (else the host's packets are left where they land) */
+#endif
         } else {
             ui_input_only();
         }
