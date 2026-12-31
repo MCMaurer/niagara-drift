@@ -902,6 +902,7 @@ float dr_shift_semi(int g)
 }
 static const float CHORD_T[DR_NWSCALE][2] = {
     {3.15641f, 10.17596f}, {3.86314f, 8.84359f}, {7.01955f, 12.0f}, {4.0f, 8.0f}, {3.15641f, 8.84359f}, {3.86314f, 9.68826f}};
+static float fo_semi[DR_NGROUPS];                  /* AUDIO IN's Follow: the drone's note, semitones from its pitch */
 static float mac_p[DR_NGROUPS];                   /* each drone's pitch move, semitones: Shift's, Wander's, Age's */
 static float mac_gp[DR_NGROUPS];                  /* ... the gestures' share (Shift's): the pitch card shows it */
 /* FEEDBACK: the finished sound (mono, after the effects), kept for a fixed 256 samples (5.8 ms) and fed
@@ -2303,7 +2304,7 @@ static DR_RAM_CODE void render_group(int g, uint32_t n)
      * Drift's wanders don't beat them. Any Detune lets it go. */
     const int plock = !v->ovon && iv == DR_IV_UNISON && pv[GP_DETUNE] < 0.5f;
     const float tune = 12.0f * fm_log2f(1.0f + (float)par[P_TUNE] * (1.0f / 4400.0f)),   /* A in Hz, as semitones */
-                target = (float)p[GP_PITCH] * 0.01f;
+                target = (float)p[GP_PITCH] * 0.01f + fo_semi[g];
     /* the cutoff, 0..1000 = log2 20 .. log2 18000 */
     const float cut_t = 4.32192809f + pv[GP_CUTOFF] * 0.00981378f;
     /* the links, on drone II: hard sync, pitch link, cross-mod (12 octaves a unit of drone I's sound, at

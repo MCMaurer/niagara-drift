@@ -773,7 +773,7 @@ static const char *const PL_KNOB[PL_NENG][3] = {
     {"Density", "Overlap", "Scatter"}, /* Swarm: how dense, each saw's length, how far they scatter in pitch */
     {"Row", "Column", "Bank"},         /* Wavetable: across the 8 x 8 grid, which of 4 banks */
     {"Freq", "Shape", "Ratio"},        /* Formant: the formant's frequency, its width and shape, the two formants' ratio */
-    {"Level", "Low cut", ""},          /* AUDIO IN: how loud, the lows out; no Harmonics */
+    {"Level", "Low cut", "Follow"},    /* AUDIO IN: how loud, the lows out, what its pitch follows (DR_FO_*) */
 };
 /* the round SEL + Wave turns through (Evan, 2026-11-22: from simple to many): one oscillator (Wave, Analog, Wavetable),
  * built from harmonics (Additive, Formant), many voices (String machine, Swarm), Swarm's saws round to Wave again. The
@@ -793,7 +793,7 @@ static int pl_shown(int g)                      /* drone g's engine as Osc shows
     const int e = ui.pl_pend[g & 1] ? ui.pl_pend[g & 1] - 1 : proj.par[P_PL_ENG_0 + (g & 1)];
     return e < 0 || e >= PL_NENG ? PL_OURS : e;
 }
-static int pl_harm(int en) { return en != PL_OURS && en != PL_AUDIO; }   /* an engine with a third control */
+static int pl_harm(int en) { return en != PL_OURS; }   /* an engine with a third control */
 static const char *pl_card_name(int p)          /* a Wave or Width card's name on an engine; 0: the usual */
 {
     int en, gp;
@@ -878,7 +878,15 @@ static void pl_turn(int i, int32_t e)           /* SEL + a knob on Osc: the engi
         ui.pl_pend[g] = (uint8_t)(en + 1);
         ui.pl_t[g] = plat_ms();
         list_say(P_PL_ENG_0 + g, en);
-    } else if (pl_harm(pl_shown(g)))            /* X-Wave and AUDIO IN have no Harmonics */
+    } else if (pl_shown(g) == PL_AUDIO) {       /* AUDIO IN's Follow: a choice a detent, round */
+        int v;
+        if (ui.pl_pend[g]) {                    /* just picked: it starts now, or its start would undo this turn */
+            ui.pl_t[g] = plat_ms() - PL_PICK_MS;
+            pl_commit();
+        }
+        v = proj.par[P_PL_HARM_0 + g];
+        param_set(P_PL_HARM_0 + g, ((v < DR_NFO ? v : 0) + (int)e + 16 * DR_NFO) % DR_NFO);
+    } else if (pl_harm(pl_shown(g)))            /* X-Wave has no Harmonics */
         param_set(P_PL_HARM_0 + g, proj.par[P_PL_HARM_0 + g] + (int)accel(EN_K1 + i, e, 100));
 }
 #else

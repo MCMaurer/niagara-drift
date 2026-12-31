@@ -7,6 +7,10 @@
   click back from Wave. Either drone or both, saved with the sound and each scene. The partner is kept off beside it,
   because it drowns out the recording; the sub still plays. 0.5.1 opens such a sound on Wave and leaves out such a
   scene.
+- **Follow** (on Osc, SEL + KNOB 2 or 4 with Audio in): the drone's pitch follows the recording, by its clearest tone, its
+  brightness, or each sudden sound. The recording itself isn't retuned: it's a "ghost pitch", heard in whatever reacts
+  to the drone's pitch, the sub most directly. Its notes are the Scale's, around the Pitch set on HOME. The note shows
+  on Osc, and drone I's line on Pitch moves in orange.
 - **LFO shape "Audio in"** (the last of LFO I and II): the recording's loudness, compared to its own recent average.
 - **X-mod** from a drone on Audio in follows the recording's loudness, not its waveform.
 

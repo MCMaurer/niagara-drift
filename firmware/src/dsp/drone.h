@@ -266,6 +266,11 @@ extern volatile uint32_t dr_ext_seq, dr_ext_start;
 #define DR_NSUBW 4                             /* the sub's waves */
 enum { DR_SUBW_SQUARE, DR_SUBW_SINE, DR_SUBW_TRI, DR_SUBW_SAW };
 extern const char *const DR_SUBW_NAME[DR_NSUBW];
+/* AUDIO IN's FOLLOW (its Harmonics, P_PL_HARM_0 + g: this engine has none): the drone's pitch, which its oscillator would
+ * play, follows the recording instead: what the sub, the tuned noises, the strings' root, a linked drone II, Wander's
+ * root and Feedback hear. Off, its clearest pitch, how bright it is, or each sudden sound */
+enum { DR_FO_OFF, DR_FO_TONE, DR_FO_BRIGHT, DR_FO_EVENTS, DR_NFO };
+extern const char *const DR_FO_NAME[DR_NFO];
 #define DR_NENG 8                              /* the drones' oscillators: ours, six Plaits engines (drone_plaits.h), and
                                                 * AUDIO IN, last */
 extern const char *const DR_ENG_NAME[DR_NENG];

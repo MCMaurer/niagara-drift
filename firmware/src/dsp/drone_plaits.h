@@ -27,8 +27,15 @@ typedef struct {                           /* what one drone's job renders */
 } pl_req_t;
 #if OM_PLAITS
 void pl_eng_render(int g, const pl_req_t *q, int16_t *ring, uint32_t w, uint32_t n);
+int16_t *pl_eng_borrow(int g);
 void pl_eng_reset(int g);
 #else
+static inline int16_t *pl_eng_borrow(int g)       /* (AUDIO IN's Follow: 1024 samples) */
+{
+    static int16_t b[2][1024];
+    return b[g & 1];
+}
+static inline void pl_eng_reset(int g) { (void)g; }
 static inline void pl_eng_render(int g, const pl_req_t *q, int16_t *ring, uint32_t w, uint32_t n)
 {
     (void)g, (void)q, (void)ring, (void)w, (void)n;
